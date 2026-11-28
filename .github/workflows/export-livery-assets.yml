@@ -1,0 +1,33 @@
+name: Export livery reference assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/export-livery-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Package livery template and reference assets
+        run: |
+          mkdir -p export
+          cp -- "Untitled2_20261127115821.png" export/
+          cp -- *.jpg *.jpeg *.png *.webp *.svg export/ 2>/dev/null || true
+          zip -j rr3-livery-assets.zip export/*
+
+      - name: Upload packaged assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: rr3-livery-assets
+          path: rr3-livery-assets.zip
+          retention-days: 3
+          if-no-files-found: error
